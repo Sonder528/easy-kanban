@@ -86,6 +86,8 @@ interface MainLayoutProps {
   onViewModeChange: (mode: ViewMode) => void;
   onToggleSearch: () => void;
   onSearchFiltersChange: (filters: any) => void;
+  isAdvancedSearchExpanded: boolean;
+  onAdvancedSearchExpandedChange: (expanded: boolean) => void;
   currentFilterView?: any; // SavedFilterView | null
   sharedFilterViews?: any[]; // SavedFilterView[]
   onFilterViewChange?: (view: any) => void; // (view: SavedFilterView | null) => void
