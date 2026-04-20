@@ -84,6 +84,8 @@ interface KanbanPageProps {
   onViewModeChange: (mode: ViewMode) => void;
   onToggleSearch: () => void;
   onSearchFiltersChange: (filters: any) => void;
+  isAdvancedSearchExpanded: boolean;
+  onAdvancedSearchExpandedChange: (expanded: boolean) => void;
   currentFilterView?: any; // SavedFilterView | null
   sharedFilterViews?: any[]; // SavedFilterView[]
   onFilterViewChange?: (view: any) => void; // (view: SavedFilterView | null) => void
@@ -195,6 +197,8 @@ const KanbanPage: React.FC<KanbanPageProps> = ({
   onViewModeChange,
   onToggleSearch,
   onSearchFiltersChange,
+  isAdvancedSearchExpanded,
+  onAdvancedSearchExpandedChange,
   currentFilterView,
   sharedFilterViews,
   onFilterViewChange,
@@ -585,6 +589,8 @@ const KanbanPage: React.FC<KanbanPageProps> = ({
           currentFilterView={currentFilterView}
           sharedFilterViews={sharedFilterViews}
           onFilterViewChange={onFilterViewChange}
+          isAdvancedSearchExpanded={isAdvancedSearchExpanded}
+          onAdvancedSearchExpandedChange={onAdvancedSearchExpandedChange}
           columns={columns}
           visibleColumns={visibleColumnsForCurrentBoard}
           onColumnsChange={(visibleColumns) => selectedBoard && handleColumnVisibilityChange(selectedBoard, visibleColumns)}

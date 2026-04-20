@@ -3081,6 +3081,11 @@ function AppContent() {
     updateCurrentUserPreference('viewMode', mode);
   };
 
+  const handleAdvancedSearchExpandedChange = (expanded: boolean) => {
+    taskFilters.setIsAdvancedSearchExpanded(expanded);
+    updateCurrentUserPreference('isAdvancedSearchExpanded', expanded);
+  };
+
   // Filter handlers are now in useTaskFilters hook (taskFilters.*)
 
   // Handle selecting all members
@@ -3512,6 +3517,8 @@ function AppContent() {
         onViewModeChange={handleViewModeChange}
         onToggleSearch={taskFilters.handleToggleSearch}
         onSearchFiltersChange={taskFilters.handleSearchFiltersChange}
+        isAdvancedSearchExpanded={taskFilters.isAdvancedSearchExpanded}
+        onAdvancedSearchExpandedChange={handleAdvancedSearchExpandedChange}
         currentFilterView={taskFilters.currentFilterView}
         sharedFilterViews={taskFilters.sharedFilterViews}
         onFilterViewChange={taskFilters.handleFilterViewChange}

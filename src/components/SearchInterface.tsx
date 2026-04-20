@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import { X, ChevronDown, Check, ChevronUp, Save, Settings, RefreshCw } from 'lucide-react';
 import { Priority, PriorityOption, Tag, Columns } from '../types';
 import { getAllTags, getSavedFilterViews, getSharedFilterViews, createSavedFilterView, updateSavedFilterView, SavedFilterView } from '../api';
-import { loadUserPreferences, updateUserPreference } from '../utils/userPreferences';
 import ManageFiltersModal from './ManageFiltersModal';
 import ColumnFilterDropdown from './ColumnFilterDropdown';
 
@@ -28,6 +27,9 @@ interface SearchInterfaceProps {
   currentFilterView?: SavedFilterView | null;
   sharedFilterViews?: SavedFilterView[];
   onFilterViewChange?: (view: SavedFilterView | null) => void;
+  // Advanced search expanded state
+  isAdvancedSearchExpanded: boolean;
+  onAdvancedSearchExpandedChange: (expanded: boolean) => void;
   // Column filtering props
   columns?: Columns;
   visibleColumns?: string[];
@@ -43,6 +45,8 @@ export default function SearchInterface({
   currentFilterView,
   sharedFilterViews,
   onFilterViewChange,
+  isAdvancedSearchExpanded,
+  onAdvancedSearchExpandedChange,
   columns,
   visibleColumns,
   onColumnsChange,
@@ -51,10 +55,7 @@ export default function SearchInterface({
   const { t } = useTranslation('common');
   const [showPriorityDropdown, setShowPriorityDropdown] = useState(false);
   const [showTagsDropdown, setShowTagsDropdown] = useState(false);
-  const [isCollapsed, setIsCollapsed] = useState(() => {
-    const prefs = loadUserPreferences();
-    return !prefs.isAdvancedSearchExpanded;
-  });
+  const isCollapsed = !isAdvancedSearchExpanded;
   const [availableTags, setAvailableTags] = useState<Tag[]>([]);
   const [savedFilterViews, setSavedFilterViews] = useState<SavedFilterView[]>([]);
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
@@ -102,10 +103,7 @@ export default function SearchInterface({
   };
 
   const handleToggleCollapse = () => {
-    const newIsCollapsed = !isCollapsed;
-    setIsCollapsed(newIsCollapsed);
-    // Save the expanded state to user preferences
-    updateUserPreference('isAdvancedSearchExpanded', !newIsCollapsed);
+    onAdvancedSearchExpandedChange(!isAdvancedSearchExpanded);
   };
 
   const togglePriority = (priority: Priority) => {
