@@ -557,9 +557,25 @@ export const loadUserPreferencesAsync = async (userId: string | null = null): Pr
         includeSystem: smartMerge(preferences.includeSystem, dbSettings.includeSystem, defaults.includeSystem),
         
         // Search State
+        isSearchActive: smartMerge(preferences.isSearchActive, dbSettings.isSearchActive, defaults.isSearchActive),
         isAdvancedSearchExpanded: smartMerge(preferences.isAdvancedSearchExpanded, dbSettings.isAdvancedSearchExpanded, defaults.isAdvancedSearchExpanded),
         lastSelectedBoard: smartMerge(preferences.lastSelectedBoard, dbSettings.lastSelectedBoard, defaults.lastSelectedBoard),
         selectedMembers: smartMerge(preferences.selectedMembers, dbSettings.selectedMembers ? JSON.parse(dbSettings.selectedMembers) : undefined, defaults.selectedMembers),
+        
+        // Search Filters (special handling for object)
+        searchFilters: (() => {
+          const cookieFilters = preferences.searchFilters;
+          const dbFilters = dbSettings.searchFilters ? JSON.parse(dbSettings.searchFilters) : undefined;
+          
+          if (!isDefaultValue(cookieFilters, defaults.searchFilters)) {
+            return cookieFilters; // Cookie is customized, keep it
+          }
+          if (dbFilters && !isDefaultValue(dbFilters, defaults.searchFilters)) {
+            needsCookieUpdate = true;
+            return { ...defaults.searchFilters, ...dbFilters }; // Use database
+          }
+          return cookieFilters; // Keep cookie
+        })(),
         
         // Sprint Selection (allow null to represent "All Sprints")
         selectedSprintId: smartMerge(preferences.selectedSprintId, dbSettings.selectedSprintId, defaults.selectedSprintId, true),
