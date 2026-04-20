@@ -60,8 +60,8 @@ export const useTaskFilters = ({
   // Enhanced filtering effect with watchers/collaborators/requesters support
   useEffect(() => {
     const performFiltering = () => {
-      // Always filter by selectedMembers if any are selected, or if any checkboxes are checked
-      const isFiltering = isSearchActive || selectedMembers.length > 0 || includeAssignees || includeWatchers || includeCollaborators || includeRequesters;
+      // Always filter by selectedMembers if any are selected, or if any checkboxes are checked, or if sprint is selected
+      const isFiltering = isSearchActive || selectedMembers.length > 0 || includeAssignees || includeWatchers || includeCollaborators || includeRequesters || selectedSprintId !== null;
       
       if (!isFiltering) {
         setFilteredColumns(columns);
@@ -333,7 +333,7 @@ export const useTaskFilters = ({
       setCurrentFilterView(view);
       
       // Convert and apply the filter
-      const searchFilters = {
+      const newSearchFilters = {
         text: view.textFilter || '',
         dateFrom: view.dateFromFilter || '',
         dateTo: view.dateToFilter || '',
@@ -345,7 +345,33 @@ export const useTaskFilters = ({
         projectId: view.projectFilter || '',
         taskId: view.taskFilter || '',
       };
-      setSearchFilters(searchFilters);
+      setSearchFilters(newSearchFilters);
+      
+      // Sync selectedMembers state with searchFilters.selectedMembers
+      // This ensures the isFiltering check works correctly
+      if (view.memberFilters && view.memberFilters.length > 0) {
+        setSelectedMembers(view.memberFilters);
+        updateCurrentUserPreference('selectedMembers', view.memberFilters);
+      }
+      
+      // Check if any filters are active and set isSearchActive accordingly
+      const hasFilters = !!(
+        view.textFilter ||
+        view.dateFromFilter ||
+        view.dateToFilter ||
+        view.dueDateFromFilter ||
+        view.dueDateToFilter ||
+        (view.memberFilters && view.memberFilters.length > 0) ||
+        (view.priorityFilters && view.priorityFilters.length > 0) ||
+        (view.tagFilters && view.tagFilters.length > 0) ||
+        view.projectFilter ||
+        view.taskFilter
+      );
+      
+      if (hasFilters) {
+        setIsSearchActive(true);
+        updateCurrentUserPreference('isSearchActive', true);
+      }
     } catch (error) {
       // Clear the invalid preference
       updateCurrentUserPreference('currentFilterViewId', null);
